@@ -1,0 +1,15 @@
+{
+  "name": "Lemonkit — 569 free tools in your browser",
+  "short_name": "Lemonkit",
+  "description": "569 free tools that run fully in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9b6b43",
+  "theme_color": "#9b6b43",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
