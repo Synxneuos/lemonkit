@@ -8,7 +8,14 @@ export function notesInput({ placeholder = 'Paste your notes / chapter text here
   ta.addEventListener('input', () => store.set('lastNotes', ta.value.slice(0, 200000)));
   const prog = progress();
   const lang = h('select', { 'aria-label': 'Language in photo' },
-    h('option', { value: 'eng' }, 'English'), h('option', { value: 'hin' }, 'Hindi (हिंदी)'), h('option', { value: 'eng+hin' }, 'English + Hindi'));
+    h('option', { value: 'eng' }, 'English'),
+    h('option', { value: 'spa' }, 'Spanish (Español)'),
+    h('option', { value: 'fra' }, 'French (Français)'),
+    h('option', { value: 'deu' }, 'German (Deutsch)'),
+    h('option', { value: 'por' }, 'Portuguese (Português)'),
+    h('option', { value: 'ara' }, 'Arabic (العربية)'),
+    h('option', { value: 'chi_sim' }, 'Chinese (中文)'),
+    h('option', { value: 'jpn' }, 'Japanese (日本語)'));
   const info = h('div', { class: 'progress-text' });
 
   const setText = (t, label) => { ta.value = t; store.set('lastNotes', t.slice(0, 200000)); info.textContent = label; src = 'paste'; draw(); };

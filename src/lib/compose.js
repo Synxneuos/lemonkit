@@ -1,4 +1,4 @@
-// Places a scanned photo on a real A4 page (with optional header/footer text drawn in any script, incl. Hindi).
+// Places a scanned photo on a real A4 page (with optional header/footer text drawn in any script).
 import { makeCanvas } from './img.js';
 
 export async function ensureFonts() {

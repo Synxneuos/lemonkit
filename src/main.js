@@ -1,53 +1,52 @@
 import './styles.css';
 import { h, store, matchesAccept } from './lib/ui.js';
 import { ALL, CATS, byId, inCat, MODULE } from './catalog.js';
+import { LANGUAGES, LANG_CODES, detectLanguage, getLangMeta, UI_STRINGS, CAT_TRANSLATIONS } from './i18n.js';
 
 const N = ALL.length;
-const T = {
-  en: {
-    tagline: 'fresh, zesty tools — right in your browser',
-    zero: 'uploads', label: 'Name label', name: 'Name', subject: 'Subject', class_: 'Class', school: 'School',
-    subjectV: `${N} tools in one kit`, classV: 'Students · Creators · Developers · Shops', schoolV: 'Your own browser — files never leave your device',
-    pills: ['No sign-up', 'No watermark', 'No limits', 'Works offline', 'Hindi + English'],
-    dropTitle: 'Got a file? Drop it here', dropBig: 'Drop / paste a photo, PDF, audio, video or any file', dropHint: 'Lemonkit will suggest what you can do with it',
-    shelf: 'SUBJECTS', index: 'INDEX', find: 'Topic dhoondho:', findPh: `Search ${N} tools — e.g. compress pdf, ringtone, invoice, json…`, all: 'All',
-    sno: 'S.No.', topic: 'Topic', subj: 'Subject', page: 'Page No.', rem: 'Remarks', none: 'Nothing found. Try another word.',
-    date: 'Date', pageNo: 'Page No.', back: 'Index', suggest: 'Try these:', more: (n) => `Show all ${n}`, tools: 'tools',
-    bc1: 'Lemonkit — 569 fresh, zesty tools in your browser', bc2: 'Every tool runs inside your browser. Photos, PDFs, audio, video and notes are processed on your own phone or laptop and are never uploaded. No account, no tracking cookies.',
-    bc3: 'Exam rules change every year — always match the final size with the official notification before you submit.',
-  },
-  hi: {
-    tagline: 'ताज़ा टूल्स, सीधे आपके ब्राउज़र में',
-    zero: 'अपलोड', label: 'नाम लेबल', name: 'नाम', subject: 'विषय', class_: 'कक्षा', school: 'स्कूल',
-    subjectV: `एक किट में ${N} टूल`, classV: 'स्टूडेंट · क्रिएटर · डेवलपर · दुकानदार', schoolV: 'आपका अपना ब्राउज़र — फ़ाइलें कहीं नहीं जातीं',
-    pills: ['साइन-अप नहीं', 'वॉटरमार्क नहीं', 'कोई लिमिट नहीं', 'ऑफ़लाइन भी', 'हिंदी + English'],
-    dropTitle: 'कोई फ़ाइल है? यहाँ डालो', dropBig: 'फ़ोटो, PDF, ऑडियो, वीडियो या कोई भी फ़ाइल यहाँ डालें/पेस्ट करें', dropHint: 'लेमनकिट बताएगा इससे क्या-क्या कर सकते हैं',
-    shelf: 'विषय', index: 'अनुक्रमणिका', find: 'टॉपिक ढूँढो:', findPh: `${N} टूल में खोजें — जैसे pdf छोटा, ringtone, invoice…`, all: 'सभी',
-    sno: 'क्र.', topic: 'टॉपिक', subj: 'विषय', page: 'पेज', rem: 'रिमार्क', none: 'कुछ नहीं मिला। दूसरा शब्द आज़माएँ।',
-    date: 'दिनांक', pageNo: 'पेज नं.', back: 'इंडेक्स', suggest: 'ये आज़माएँ:', more: (n) => `सभी ${n} दिखाएँ`, tools: 'टूल',
-    bc1: 'लेमनकिट — ताज़ा टूल्स, सीधे आपके ब्राउज़र में', bc2: 'हर टूल आपके ब्राउज़र के अंदर चलता है। फ़ोटो, PDF, ऑडियो, वीडियो और नोट्स आपके अपने फ़ोन/लैपटॉप पर ही प्रोसेस होते हैं, कहीं अपलोड नहीं होते। न अकाउंट, न ट्रैकिंग।',
-    bc3: 'एग्ज़ाम के नियम हर साल बदलते हैं — सबमिट करने से पहले ऑफ़िशियल नोटिफ़िकेशन से साइज़ ज़रूर मिलाएँ।',
-  },
-};
 
-let lang = store.get('lang', (navigator.language || '').startsWith('hi') ? 'hi' : 'en');
+let lang = store.get('lang', detectLanguage());
+if (!LANG_CODES.has(lang)) lang = 'en';
 let query = '';
 let pendingFiles = null;
 
-const t = (k) => T[lang][k];
+const t = (k, ...args) => {
+  const dict = UI_STRINGS[lang] || UI_STRINGS.en;
+  const val = dict[k] ?? UI_STRINGS.en[k];
+  return typeof val === 'function' ? val(...args) : val;
+};
 const toolName = (tool) => (tool[lang] || tool.en)[0];
 const toolDesc = (tool) => (tool[lang] || tool.en)[1];
 const catOf = (k) => CATS.find((c) => c.k === k);
-const today = () => new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const catName = (k) => (CAT_TRANSLATIONS[k]?.[lang] || CAT_TRANSLATIONS[k]?.en || [catOf(k)?.en || k])[0];
+const catNote = (k) => (CAT_TRANSLATIONS[k]?.[lang] || CAT_TRANSLATIONS[k]?.en || ['', catOf(k)?.note || ''])[1];
+const applyLangAttrs = (code) => {
+  const meta = getLangMeta(code);
+  document.documentElement.lang = meta.code;
+  document.documentElement.dir = meta.dir;
+};
+const today = () => new Date().toLocaleDateString(getLangMeta(lang).locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
 const pageNo = (tool) => String(ALL.indexOf(tool) * 2 + 3);
 
 function renderTop() {
-  const langBtn = (code, label) => h('button', { type: 'button', 'aria-pressed': String(lang === code), onclick: () => { lang = code; store.set('lang', code); document.documentElement.lang = code; route(); renderTop(); renderFooter(); } }, label);
+  const langSelect = h('select', {
+    class: 'lang-select',
+    'aria-label': 'Language',
+    onchange: (e) => {
+      lang = e.target.value;
+      store.set('lang', lang);
+      applyLangAttrs(lang);
+      route();
+      renderTop();
+      renderFooter();
+    },
+  }, LANGUAGES.map((l) => h('option', { value: l.code, selected: lang === l.code }, `${l.short} · ${l.label}`)));
+
   document.getElementById('topbar').replaceChildren(h('div', { class: 'topbar-in' },
     h('a', { class: 'brand', href: '#/' }, h('img', { src: './icon.svg', alt: '' }), h('span', {}, h('b', {}, 'lemonkit'), h('small', {}, t('tagline')))),
     h('span', { class: 'spacer' }),
-    h('span', { class: 'chip-zero', title: 'Nothing you open here is uploaded' }, h('b', {}, '0'), ` ${t('zero')}`),
-    h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' }, langBtn('en', 'EN'), langBtn('hi', 'हिं')),
+    h('span', { class: 'chip-zero', title: t('zeroTitle') }, h('b', {}, '0'), ` ${t('zero')}`),
+    h('div', { class: 'lang' }, langSelect),
   ));
 }
 
@@ -55,7 +54,7 @@ function renderFooter() {
   const rows = [];
   for (let i = 1; i <= 10; i++) rows.push(h('span', {}, `2 × ${i} = ${2 * i}`), h('span', {}, `5 × ${i} = ${5 * i}`), h('span', {}, `9 × ${i} = ${9 * i}`));
   document.getElementById('backcover').replaceChildren(h('div', { class: 'backcover-in' },
-    h('div', {}, h('h3', {}, t('bc1')), h('p', {}, t('bc2')), h('p', {}, t('bc3'))),
+    h('div', {}, h('h3', {}, t('bc1', N)), h('p', {}, t('bc2')), h('p', {}, t('bc3'))),
     h('div', { class: 'tables', 'aria-hidden': 'true' }, rows),
   ));
 }
@@ -85,7 +84,7 @@ function fileKind(f) {
 function shelf(active) {
   return h('div', { class: 'shelf', role: 'list' },
     CATS.map((c) => h('a', { role: 'listitem', class: 'spine', href: `#/c/${c.k}`, style: { '--tabc': c.color }, 'aria-current': active === c.k ? 'page' : null },
-      h('b', {}, c[lang]), h('span', { class: 'cnt' }, `${inCat(c.k).length} ${t('tools')}`), h('small', {}, c.note))));
+      h('b', {}, catName(c.k)), h('span', { class: 'cnt' }, `${inCat(c.k).length} ${t('tools')}`), h('small', {}, catNote(c.k)))));
 }
 
 function indexTable(list, { showCat = true } = {}) {
@@ -100,12 +99,12 @@ function indexTable(list, { showCat = true } = {}) {
       return h('tr', { class: 'row', onclick: (e) => { if (e.target.tagName !== 'A') location.hash = `#/t/${x.id}`; } },
         h('td', { class: 'sno' }, `${n}.`),
         h('td', { class: 'topic' }, h('a', { href: `#/t/${x.id}` }, toolName(x)), h('p', {}, toolDesc(x))),
-        showCat ? h('td', { class: 'subj' }, h('span', { style: { '--tabc': c.color } }, c[lang])) : null,
+        showCat ? h('td', { class: 'subj' }, h('span', { style: { '--tabc': c.color } }, catName(c.k))) : null,
         h('td', { class: 'pg' }, pageNo(x)),
         h('td', { class: 'rem' }, x.remark ? h('span', { class: `remark-chip ${x.remark === 'AI' ? 'ai' : ''}` }, x.remark) : ''),
       );
     }) : [h('tr', {}, h('td', { colspan: 5, class: 'empty' }, t('none')))]));
-    more.replaceChildren(...(list.length > limit ? [h('button', { type: 'button', class: 'btn', onclick: () => { limit = list.length; draw(); } }, t('more')(list.length))] : []));
+    more.replaceChildren(...(list.length > limit ? [h('button', { type: 'button', class: 'btn', onclick: () => { limit = list.length; draw(); } }, t('more', list.length))] : []));
   };
   draw();
   return [h('table', { class: 'index' },
@@ -114,10 +113,10 @@ function indexTable(list, { showCat = true } = {}) {
 }
 
 function searchBox(onChange) {
-  const s = h('input', { type: 'search', placeholder: t('findPh'), value: query, 'aria-label': t('find'), oninput: () => { query = s.value; onChange(); } });
+  const s = h('input', { type: 'search', placeholder: t('findPh', N), value: query, 'aria-label': t('find'), oninput: () => { query = s.value; onChange(); } });
   return s;
 }
-const match = (x, q) => !q || q.split(/\s+/).every((w) => `${x.en.join(' ')} ${x.hi ? x.hi.join(' ') : ''} ${x.id} ${x.cats.map((k) => catOf(k).en).join(' ')}`.toLowerCase().includes(w));
+const match = (x, q) => !q || q.split(/\s+/).every((w) => `${x.en.join(' ')} ${x[lang] ? x[lang].join(' ') : ''} ${x.id} ${x.cats.map((k) => `${catOf(k).en} ${catName(k)}`).join(' ')}`.toLowerCase().includes(w));
 
 function home() {
   const suggestBox = h('div', { class: 'suggest' });
@@ -149,8 +148,8 @@ function home() {
   const cover = h('section', { class: 'cover' },
     h('div', { class: 'label' },
       h('h1', {}, t('label')),
-      h('div', { class: 'label-row' }, h('span', {}, t('name')), h('em', { class: 'big' }, lang === 'hi' ? 'लेमनकिट' : 'Lemonkit')),
-      h('div', { class: 'label-row' }, h('span', {}, t('subject')), h('em', {}, t('subjectV'))),
+      h('div', { class: 'label-row' }, h('span', {}, t('name')), h('em', { class: 'big' }, 'Lemonkit')),
+      h('div', { class: 'label-row' }, h('span', {}, t('subject')), h('em', {}, t('subjectV', N))),
       h('div', { class: 'label-row' }, h('span', {}, t('class_')), h('em', {}, t('classV'))),
       h('div', { class: 'label-row' }, h('span', {}, t('school')), h('em', {}, t('schoolV'))),
       h('div', { class: 'stamp-line' }, t('pills').map((p) => h('span', { class: 'pill' }, p))),
@@ -174,14 +173,14 @@ function home() {
     shelfWrap,
     results,
   );
-  shelfWrap.append(h('h3', { class: 'shelf-h' }, t('shelf')), shelf(null), h('h3', { class: 'shelf-h' }, `${catOf('student')[lang]} — ${inCat('student').length} ${t('tools')}`));
+  shelfWrap.append(h('h3', { class: 'shelf-h' }, t('shelf')), shelf(null), h('h3', { class: 'shelf-h' }, `${catName('student')} — ${inCat('student').length} ${t('tools')}`));
   return [cover, index];
 }
 
 function catPage(k) {
   const c = catOf(k);
   if (!c) { location.hash = '#/'; return []; }
-  document.title = `${c.en} tools — Lemonkit`;
+  document.title = `${catName(k)} — Lemonkit`;
   const results = h('div');
   const base = inCat(k);
   const draw = () => { const q = query.trim().toLowerCase(); results.replaceChildren(...indexTable(base.filter((x) => match(x, q)), { showCat: false })); };
@@ -189,9 +188,9 @@ function catPage(k) {
   draw();
   return [h('nav', { class: 'crumbs' }, h('a', { class: 'back', href: '#/' }, `← ${t('back')}`)),
     h('section', { class: 'page' },
-      h('div', { class: 'page-head' }, h('h2', {}, `${c[lang]} — ${base.length} ${t('tools')}`),
+      h('div', { class: 'page-head' }, h('h2', {}, `${catName(k)} — ${base.length} ${t('tools')}`),
         h('div', { class: 'datebox' }, h('div', {}, `${t('date')}:`, h('i', {}, today())))),
-      h('p', { class: 'tool-desc' }, c.note),
+      h('p', { class: 'tool-desc' }, catNote(k)),
       shelf(k),
       h('div', { class: 'index-tools' }, h('label', { class: 'search' }, h('span', {}, t('find')), search)),
       results)];
@@ -201,17 +200,17 @@ function toolPage(id) {
   const tool = byId(id);
   if (!tool) { location.hash = '#/'; return []; }
   const c = catOf(tool.cat);
-  const root = h('div', { class: 'tool-body' }, h('div', { class: 'progress-text' }, 'Opening…'));
+  const root = h('div', { class: 'tool-body' }, h('div', { class: 'progress-text' }, t('opening')));
   const page = h('section', { class: 'page' },
     h('div', { class: 'page-head' }, h('h2', {}, toolName(tool)),
       h('div', { class: 'datebox' }, h('div', {}, `${t('date')}:`, h('i', {}, today())), h('div', {}, `${t('pageNo')}:`, h('i', {}, pageNo(tool))))),
     h('p', { class: 'tool-desc' }, toolDesc(tool)),
     root,
   );
-  document.title = `${tool.en[0]} — Lemonkit`;
+  document.title = `${toolName(tool)} — Lemonkit`;
   let files = pendingFiles; pendingFiles = null;
   if (files && tool.old) { files = tool.accept ? files.filter((f) => tool.accept.includes(fileKind(f))) : null; }
-  const fail = (e) => { console.error(e); root.replaceChildren(h('div', { class: 'note' }, 'This tool could not load. Check your connection once and reload — after that it works offline.')); };
+  const fail = (e) => { console.error(e); root.replaceChildren(h('div', { class: 'note' }, t('loadErr'))); };
   if (tool.old) {
     tool.load().then((mod) => { root.replaceChildren(); mod.render(root, { lang, files: files?.length ? files : null, tool }); }).catch(fail);
   } else {
@@ -224,7 +223,7 @@ function toolPage(id) {
       run(root, { ...def, id }, { lang, files: files?.length ? files : null, tool });
     }).catch(fail);
   }
-  return [h('nav', { class: 'crumbs' }, h('a', { class: 'back', href: '#/' }, `← ${t('back')}`), h('a', { class: 'back', href: `#/c/${tool.cat}`, style: { '--tabc': c.color } }, c[lang])), page];
+  return [h('nav', { class: 'crumbs' }, h('a', { class: 'back', href: '#/' }, `← ${t('back')}`), h('a', { class: 'back', href: `#/c/${tool.cat}`, style: { '--tabc': c.color } }, catName(c.k))), page];
 }
 
 function route() {
@@ -237,7 +236,7 @@ function route() {
   app.focus({ preventScroll: true });
 }
 
-document.documentElement.lang = lang;
+applyLangAttrs(lang);
 renderTop();
 renderFooter();
 route();

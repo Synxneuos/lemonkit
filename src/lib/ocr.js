@@ -1,5 +1,5 @@
 // OCR (photo -> text) with tesseract.js. The engine runs from our own site (public/vendor/tesseract).
-// Language data (English ~11 MB, Hindi ~3 MB) downloads once on first use, then works offline.
+// Multi-language OCR data (~3–15 MB per language) downloads once on first use, then works offline.
 let worker = null;
 let workerLang = null;
 let onLog = null;

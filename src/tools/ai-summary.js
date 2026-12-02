@@ -6,7 +6,16 @@ export function render(root) {
   const notes = notesInput();
   const ai = aiBar();
   const len = select([{ value: 'short', label: 'Very short (5–7 points)' }, { value: 'medium', label: 'Revision notes (10–15 points)', selected: true }, { value: 'long', label: 'Detailed' }]);
-  const langSel = select([{ value: 'English', label: 'English' }, { value: 'Hinglish (Hindi in Roman letters)', label: 'Hinglish' }, { value: 'Hindi (Devanagari)', label: 'हिंदी' }]);
+  const langSel = select([
+    { value: 'English', label: 'English' },
+    { value: 'Spanish (Español)', label: 'Español' },
+    { value: 'French (Français)', label: 'Français' },
+    { value: 'German (Deutsch)', label: 'Deutsch' },
+    { value: 'Portuguese (Português)', label: 'Português' },
+    { value: 'Arabic (العربية)', label: 'العربية' },
+    { value: 'Chinese (中文)', label: '中文' },
+    { value: 'Japanese (日本語)', label: '日本語' },
+  ]);
   const outBox = h('div', { class: 'out', hidden: true });
   const text = h('div', { style: { whiteSpace: 'pre-wrap' } });
   outBox.append(text);
@@ -25,7 +34,7 @@ export function render(root) {
       for (let i = 0; i < parts.length; i++) {
         text.textContent = parts.length > 1 ? `Reading part ${i + 1} of ${parts.length}…\n\n${partials.join('\n')}` : '';
         partials.push(await chat([
-          { role: 'system', content: `You are a helpful study assistant for Indian students. Write exam revision notes in ${langSel.value}. Use short bullet points starting with "• ". Keep key terms, definitions, formulas, dates and numbers exactly as in the notes. Do not add facts that are not in the notes.` },
+          { role: 'system', content: `You are a helpful study assistant for students. Write exam revision notes in ${langSel.value}. Use short bullet points starting with "• ". Keep key terms, definitions, formulas, dates and numbers exactly as in the notes. Do not add facts that are not in the notes.` },
           { role: 'user', content: `Make ${parts.length > 1 ? 'concise' : n} bullet-point revision notes from these notes:\n\n${parts[i]}` },
         ], { onToken: (t) => { text.textContent = parts.length > 1 ? `${partials.join('\n')}\n${t}` : t; }, max_tokens: 900 }));
       }

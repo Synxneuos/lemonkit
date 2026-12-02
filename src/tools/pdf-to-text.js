@@ -4,7 +4,18 @@ export function render(root, ctx) {
   let file = null;
   const info = h('div', { class: 'progress-text' });
   const mode = select([{ value: 'auto', label: 'Automatic (OCR only if needed)' }, { value: 'text', label: 'Text layer only (fast)' }, { value: 'ocr', label: 'Always OCR (scanned PDFs)' }]);
-  const lang = select([{ value: 'eng', label: 'OCR language: English' }, { value: 'hin', label: 'OCR language: Hindi' }, { value: 'eng+hin', label: 'OCR language: English + Hindi' }]);
+  const lang = select([
+    { value: 'eng', label: 'OCR: English' },
+    { value: 'spa', label: 'OCR: Spanish (Español)' },
+    { value: 'fra', label: 'OCR: French (Français)' },
+    { value: 'deu', label: 'OCR: German (Deutsch)' },
+    { value: 'por', label: 'OCR: Portuguese (Português)' },
+    { value: 'ara', label: 'OCR: Arabic (العربية)' },
+    { value: 'chi_sim', label: 'OCR: Chinese (中文)' },
+    { value: 'jpn', label: 'OCR: Japanese (日本語)' },
+    { value: 'eng+spa', label: 'OCR: English + Spanish' },
+    { value: 'eng+fra', label: 'OCR: English + French' },
+  ]);
   const prog = progress();
   const out = h('div');
   const ta = h('textarea', { rows: 14 });

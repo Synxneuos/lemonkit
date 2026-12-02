@@ -82,17 +82,17 @@ function chartDraw(type, labels, series, names, title) {
   const W = 1200, H = 720, S = 1; const c = makeCanvas(W * S, H * S); const x = c.getContext('2d'); x.scale(S, S);
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
   const COLORS = ['#1f3c8f', '#e07a2f', '#1e7a3c', '#c62828', '#6a2fb5', '#0e8a8a', '#b4561b', '#5a3a1f'];
-  x.fillStyle = '#222'; x.font = '600 30px Hind, sans-serif'; x.textAlign = 'center'; x.fillText(title || '', W / 2, 46);
+  x.fillStyle = '#222'; x.font = '600 30px Inter, sans-serif'; x.textAlign = 'center'; x.fillText(title || '', W / 2, 46);
   if (type === 'pie') {
     const vals = series[0].map((v) => Math.max(0, v || 0)); const tot = vals.reduce((a, b) => a + b, 0) || 1; let a0 = -Math.PI / 2; const cx = 430, cy = 390, r = 270;
     vals.forEach((v, i) => { const a1 = a0 + (v / tot) * Math.PI * 2; x.fillStyle = COLORS[i % COLORS.length]; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, r, a0, a1); x.fill(); a0 = a1; });
-    x.textAlign = 'left'; x.font = '22px Hind, sans-serif'; labels.slice(0, 14).forEach((l, i) => { x.fillStyle = COLORS[i % COLORS.length]; x.fillRect(760, 150 + i * 36, 22, 22); x.fillStyle = '#222'; x.fillText(`${l} — ${((vals[i] / tot) * 100).toFixed(1)}%`, 792, 168 + i * 36); });
+    x.textAlign = 'left'; x.font = '22px Inter, sans-serif'; labels.slice(0, 14).forEach((l, i) => { x.fillStyle = COLORS[i % COLORS.length]; x.fillRect(760, 150 + i * 36, 22, 22); x.fillStyle = '#222'; x.fillText(`${l} — ${((vals[i] / tot) * 100).toFixed(1)}%`, 792, 168 + i * 36); });
     return c;
   }
   const L = 110, R = 40, Tp = 90, B = 130; const pw = W - L - R, ph = H - Tp - B;
   const all = series.flat().filter(Number.isFinite); const max = Math.max(0, ...all), min = Math.min(0, ...all); const span = max - min || 1;
   const yOf = (v) => Tp + ph - ((v - min) / span) * ph;
-  x.strokeStyle = '#e2dccb'; x.fillStyle = '#666'; x.font = '18px Hind, sans-serif'; x.textAlign = 'right';
+  x.strokeStyle = '#e2dccb'; x.fillStyle = '#666'; x.font = '18px Inter, sans-serif'; x.textAlign = 'right';
   for (let i = 0; i <= 5; i++) { const v = min + (span * i) / 5; const y = yOf(v); x.beginPath(); x.moveTo(L, y); x.lineTo(W - R, y); x.stroke(); x.fillText((+v.toPrecision(4)).toLocaleString(), L - 10, y + 6); }
   const n = labels.length; const step = pw / Math.max(1, n);
   x.textAlign = 'center'; labels.forEach((l, i) => { if (n > 24 && i % Math.ceil(n / 24)) return; x.save(); x.translate(L + step * i + step / 2, H - B + 24); x.rotate(n > 8 ? -0.6 : 0); x.fillText(String(l).slice(0, 18), 0, 0); x.restore(); });

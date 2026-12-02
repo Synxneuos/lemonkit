@@ -13,7 +13,7 @@ const R = (o, k, d) => (Number.isFinite(o[k]) ? o[k] : d);
 const pos9 = [['tl', 'Top left'], ['tc', 'Top centre'], ['tr', 'Top right'], ['ml', 'Middle left'], ['mc', 'Centre'], ['mr', 'Middle right'], ['bl', 'Bottom left'], ['bc', 'Bottom centre'], ['br', 'Bottom right']];
 function place(pos, W, H, w, h0, m) { const x = pos[1] === 'l' ? m : pos[1] === 'r' ? W - w - m : (W - w) / 2; const y = pos[0] === 't' ? m : pos[0] === 'b' ? H - h0 - m : (H - h0) / 2; return [x, y]; }
 async function font(f) { if (f === 'Anton') await import('@fontsource/anton/400.css'); if (f === 'Bebas Neue') await import('@fontsource/bebas-neue/400.css'); if (f === 'Poppins') await import('@fontsource/poppins/700.css'); try { await document.fonts.load(`700 40px "${f}"`); } catch { /* fallback */ } }
-const FONTS = [['Hind', 'Hind (Hindi + English)'], ['Kalam', 'Kalam (handwritten)'], ['Anton', 'Anton (meme)'], ['Bebas Neue', 'Bebas Neue'], ['Poppins', 'Poppins'], ['Georgia', 'Georgia (serif)'], ['Arial', 'Arial']];
+const FONTS = [['Inter', 'Inter (clean sans)'], ['Kalam', 'Kalam (handwritten)'], ['Anton', 'Anton (meme)'], ['Bebas Neue', 'Bebas Neue'], ['Poppins', 'Poppins'], ['Georgia', 'Georgia (serif)'], ['Arial', 'Arial']];
 function wrapText(x, text, maxW) { const out = []; for (const para of String(text).split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? `${line} ${w}` : w; if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); } return out; }
 function canvasOf(w, h0) { const c = makeCanvas(w, h0); return [c, c.getContext('2d')]; }
 

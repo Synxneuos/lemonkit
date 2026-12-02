@@ -43,7 +43,7 @@ function totals(items, cols, o) {
   return { qty: items.reduce((a, i) => a + i.q, 0) };
 }
 
-/** Draws the document on A4 canvases (browser fonts → ₹ and Hindi work). */
+/** Draws the document on A4 canvases (browser fonts → multi-script & currency symbols work). */
 async function renderDoc(type, o, dpi = 150) {
   await ensureFonts();
   const T = DOCS[type]; const cols = T.cols; const cur = o.cur || '₹';
@@ -51,7 +51,7 @@ async function renderDoc(type, o, dpi = 150) {
   const W = Math.round(8.27 * dpi), H = Math.round(11.69 * dpi), u = dpi / 72; // 1u = 1pt
   const M = 40 * u; const pages = []; let c, x, y;
   const accent = o.accent || '#1f3c8f';
-  const font = (sz, wt = 400) => { x.font = `${wt} ${sz * u}px Hind, Arial, sans-serif`; };
+  const font = (sz, wt = 400) => { x.font = `${wt} ${sz * u}px Inter, Arial, sans-serif`; };
   const text = (t, X, Y, { sz = 10, wt = 400, col = '#222', al = 'left', max } = {}) => { font(sz, wt); x.fillStyle = col; x.textAlign = al; x.fillText(String(t ?? ''), X, Y, max); };
   const newPage = () => { c = makeCanvas(W, H); x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic'; pages.push(c); y = M; };
   newPage();
@@ -101,7 +101,7 @@ async function renderDoc(type, o, dpi = 150) {
   x.strokeStyle = '#999'; x.beginPath(); x.moveTo(W - M - 170 * u, sy); x.lineTo(W - M, sy); x.stroke();
   text(o.signName ? `For ${o.signName}` : 'Authorised signatory', W - M, sy + 14 * u, { sz: 9, col: '#555', al: 'right' });
   text(o.footer || 'Thank you for your business!', W / 2, H - 28 * u, { sz: 9, col: '#888', al: 'center' });
-  pages.forEach((pg, i) => { if (pages.length > 1) { const cx2 = pg.getContext('2d'); cx2.font = `${8 * u}px Hind, Arial`; cx2.fillStyle = '#999'; cx2.textAlign = 'right'; cx2.fillText(`Page ${i + 1} of ${pages.length}`, W - M, H - 14 * u); } });
+  pages.forEach((pg, i) => { if (pages.length > 1) { const cx2 = pg.getContext('2d'); cx2.font = `${8 * u}px Inter, Arial`; cx2.fillStyle = '#999'; cx2.textAlign = 'right'; cx2.fillText(`Page ${i + 1} of ${pages.length}`, W - M, H - 14 * u); } });
   return { pages, total: totalVal };
 }
 

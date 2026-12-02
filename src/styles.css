@@ -1,15 +1,15 @@
 /* ==========================================================================
    Lemonkit — "Brown Cover" theme
-   The whole site is an Indian student's school bag: a brown-paper covered
-   notebook, the name-label sticker on its cover, the INDEX page that lists
-   every tool, ruled pages to work on, and the teacher's red-pen remark when
-   a job is done.
+   A brown-paper covered notebook with a name-label sticker on its cover,
+   the INDEX page that lists every tool, ruled pages to work on, and the
+   red-pen remark when a job is done.
    ========================================================================== */
 @import '@fontsource/kalam/400.css';
 @import '@fontsource/kalam/700.css';
-@import '@fontsource/hind/400.css';
-@import '@fontsource/hind/500.css';
-@import '@fontsource/hind/600.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
 
 :root {
   --kraft: #a87a50;
@@ -26,8 +26,8 @@
   --pencil-soft: #8a8a8a;
   --label-border: #2b56b5;
   --tick: #1e7a3c;
-  --hand: 'Kalam', 'Hind', cursive;
-  --body: 'Hind', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hand: 'Kalam', cursive;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --line: 30px;
   --radius: 10px;
   --shadow: 0 1px 0 rgba(0,0,0,.08), 0 10px 26px -12px rgba(60, 35, 10, .55);
@@ -75,9 +75,25 @@ img, canvas { max-width: 100%; }
   font-size: 13px; color: #ffe9c8; border: 1px solid rgba(255,233,200,.4); border-radius: 999px; padding: 3px 10px; white-space: nowrap;
 }
 .chip-zero b { font-family: var(--hand); font-size: 16px; color: #fff; }
-.lang { display: flex; border: 1px solid rgba(255,233,200,.5); border-radius: 8px; overflow: hidden; }
-.lang button { background: transparent; border: 0; color: #ffe9c8; padding: 4px 10px; cursor: pointer; font-size: 14px; }
-.lang button[aria-pressed="true"] { background: #fff3df; color: var(--kraft-deep); font-weight: 600; }
+.lang { display: flex; align-items: center; }
+.lang-select {
+  background: rgba(255, 243, 223, 0.14);
+  color: #ffe9c8;
+  border: 1px solid rgba(255,233,200,.5);
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--body);
+  outline: none;
+}
+.lang-select:hover, .lang-select:focus-visible { background: rgba(255, 243, 223, 0.24); border-color: #fff3df; }
+.lang-select option { background: var(--kraft-deep); color: #fff3df; }
+
+[dir="rtl"] .page { padding-left: 34px; padding-right: 78px; background-image: linear-gradient(to left, transparent 58px, var(--margin) 58px, var(--margin) 60px, transparent 60px), repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--rule) 29px, var(--rule) 30px); }
+[dir="rtl"] .page::before { left: auto; right: 16px; }
+[dir="rtl"] .spine { border-left: 0; border-right: 6px solid var(--tabc, #ffd8a8); }
 
 main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 22px 18px 40px; outline: none; }
 

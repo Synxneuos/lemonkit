@@ -1,23 +1,23 @@
 // Lemonkit catalog: every tool, its category, name and one-line description.
 // Line format:  id | description          (name is built from the id)
 //          or:  id | Name | description
-// Old student tools (src/tools/*.js, registry.js) keep their own Hindi + English text.
+// Student tools (src/tools/*.js, registry.js) have dedicated interactive modules.
 import { TOOLS as OLD } from './registry.js';
 
 export const CATS = [
-  { k: 'student', en: 'Student Desk', hi: 'स्टूडेंट डेस्क', color: '#ffd8a8', note: 'Assignments, exam forms, marks, AI study help' },
-  { k: 'images', en: 'Images', hi: 'इमेज', color: '#c7ebbf', note: 'Edit, convert, resize, compress, mockups' },
-  { k: 'pdf', en: 'PDF', hi: 'PDF', color: '#ffcfc4', note: 'Merge, split, sign, edit, protect, convert' },
-  { k: 'text', en: 'Text', hi: 'टेक्स्ट', color: '#fff1a8', note: 'Counters, case, cleaning, Markdown, fancy text' },
-  { k: 'data', en: 'Data', hi: 'डेटा', color: '#bfe3f5', note: 'CSV, JSON, stats, SQL, mock data' },
-  { k: 'developer', en: 'Developer', hi: 'डेवलपर', color: '#d9d4ff', note: 'Encoders, formatters, regex, network, Git' },
-  { k: 'design', en: 'Design', hi: 'डिज़ाइन', color: '#ffd6ec', note: 'Colours, gradients, CSS generators, fonts, SVG' },
-  { k: 'files', en: 'Files', hi: 'फ़ाइलें', color: '#e6dccb', note: 'ZIP, rename, hashes, encrypt, inspect' },
-  { k: 'utilities', en: 'Utilities', hi: 'यूटिलिटी', color: '#cdeee4', note: 'Calculators, converters, dates, QR, timers' },
-  { k: 'business', en: 'Business', hi: 'बिज़नेस', color: '#f6e0b5', note: 'Invoices, receipts, quotes, margins, ads maths' },
-  { k: 'social', en: 'Social', hi: 'सोशल', color: '#ffe0f0', note: 'Post images, banners, captions, hashtags' },
-  { k: 'security', en: 'Security', hi: 'सिक्योरिटी', color: '#d8e2ef', note: 'Passwords, keys, 2FA, encryption, privacy' },
-  { k: 'media', en: 'Audio & Video', hi: 'ऑडियो-वीडियो', color: '#e3d4ff', note: 'Trim, convert, compress, record, GIF' },
+  { k: 'student', en: 'Student Desk', color: '#ffd8a8', note: 'Assignments, exam forms, marks, AI study help' },
+  { k: 'images', en: 'Images', color: '#c7ebbf', note: 'Edit, convert, resize, compress, mockups' },
+  { k: 'pdf', en: 'PDF', color: '#ffcfc4', note: 'Merge, split, sign, edit, protect, convert' },
+  { k: 'text', en: 'Text', color: '#fff1a8', note: 'Counters, case, cleaning, Markdown, fancy text' },
+  { k: 'data', en: 'Data', color: '#bfe3f5', note: 'CSV, JSON, stats, SQL, mock data' },
+  { k: 'developer', en: 'Developer', color: '#d9d4ff', note: 'Encoders, formatters, regex, network, Git' },
+  { k: 'design', en: 'Design', color: '#ffd6ec', note: 'Colours, gradients, CSS generators, fonts, SVG' },
+  { k: 'files', en: 'Files', color: '#e6dccb', note: 'ZIP, rename, hashes, encrypt, inspect' },
+  { k: 'utilities', en: 'Utilities', color: '#cdeee4', note: 'Calculators, converters, dates, QR, timers' },
+  { k: 'business', en: 'Business', color: '#f6e0b5', note: 'Invoices, receipts, quotes, margins, ads maths' },
+  { k: 'social', en: 'Social', color: '#ffe0f0', note: 'Post images, banners, captions, hashtags' },
+  { k: 'security', en: 'Security', color: '#d8e2ef', note: 'Passwords, keys, 2FA, encryption, privacy' },
+  { k: 'media', en: 'Audio & Video', color: '#e3d4ff', note: 'Trim, convert, compress, record, GIF' },
 ];
 
 const SRC = {
@@ -326,7 +326,7 @@ pdf-version-checker | PDF Version Checker | Which PDF version a file uses
 pdf-font-inspector | PDF Font Inspector | Fonts used and whether embedded
 pdf-attachment-extractor | PDF Attachments | Save files attached inside a PDF
 pdf-color-space-inspector | PDF Colour Inspector | RGB / CMYK / grey per page (print check)
-text-to-pdf | Text to PDF | Plain text into a neat PDF (Hindi works)
+text-to-pdf | Text to PDF | Plain text into a neat PDF (multi-language Unicode ready)
 markdown-to-pdf | Markdown to PDF | Formatted PDF from Markdown
 html-to-pdf | HTML to PDF | Print HTML to a PDF
 word-to-pdf | Word to PDF | .docx into PDF (basic formatting)

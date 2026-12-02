@@ -46,11 +46,11 @@ export function render(root) {
     const top = portrait ? 330 : 170, left = portrait ? 150 : 170, pad = 40;
     const cw = (W - left - pad) / colsN, ch = (H - top - pad) / (rowsN + 0.6);
     x.fillStyle = '#1f3c8f'; x.font = `700 ${portrait ? 78 : 64}px Kalam, cursive`; x.textAlign = 'center'; x.fillText(data.title || 'Timetable', W / 2, portrait ? 180 : 110);
-    x.font = `600 ${Math.min(34, cw / 4)}px Hind, sans-serif`; x.fillStyle = '#5a3a1f';
+    x.font = `600 ${Math.min(34, cw / 4)}px Inter, sans-serif`; x.fillStyle = '#5a3a1f';
     const headH = ch * 0.6;
     for (let j = 0; j < colsN; j++) x.fillText(portrait ? D[j] : `P${j + 1} ${data.times[j] || ''}`, left + cw * j + cw / 2, top + headH * 0.65);
     for (let i = 0; i < rowsN; i++) {
-      x.textAlign = 'right'; x.fillStyle = '#5a3a1f'; x.font = `600 ${Math.min(30, ch / 3)}px Hind, sans-serif`;
+      x.textAlign = 'right'; x.fillStyle = '#5a3a1f'; x.font = `600 ${Math.min(30, ch / 3)}px Inter, sans-serif`;
       x.fillText(portrait ? (data.times[i] || `P${i + 1}`) : D[i], left - 14, top + headH + ch * i + ch / 2 + 10);
       for (let j = 0; j < colsN; j++) {
         const key = portrait ? `${D[j]}-${i}` : `${D[i]}-${j}`;
@@ -66,7 +66,7 @@ export function render(root) {
         }
       }
     }
-    x.textAlign = 'center'; x.fillStyle = '#9b8a6a'; x.font = '400 26px Hind, sans-serif'; x.fillText('made with Lemonkit', W / 2, H - 14);
+    x.textAlign = 'center'; x.fillStyle = '#9b8a6a'; x.font = '400 26px Inter, sans-serif'; x.fillText('made with Lemonkit', W / 2, H - 14);
     download(await canvasToBlob(c, 'image/png'), 'timetable.png');
   }, 'primary');
   draw();

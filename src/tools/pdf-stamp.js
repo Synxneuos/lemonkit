@@ -3,11 +3,11 @@ import { pdfLib } from '../lib/pdfwrite.js';
 import { ensureFonts } from '../lib/compose.js';
 import { makeCanvas, canvasToBlob } from '../lib/img.js';
 
-// Text is drawn with the browser's fonts (so Hindi/any script works) and placed on the page as a tiny image.
+// Text is drawn with the browser's fonts (so any script works) and placed on the page as a tiny image.
 async function textImage(doc, text, pt, color, box) {
   const S = 4, fs = pt * S;
   const m = makeCanvas(10, 10).getContext('2d');
-  m.font = `500 ${fs}px Hind, Arial, sans-serif`;
+  m.font = `500 ${fs}px Inter, Arial, sans-serif`;
   const w = Math.ceil(m.measureText(text).width + fs * 0.6), hgt = Math.ceil(fs * 1.45);
   const c = makeCanvas(w, hgt);
   const x = c.getContext('2d');
