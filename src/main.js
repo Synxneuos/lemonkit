@@ -118,6 +118,34 @@ function searchBox(onChange) {
 }
 const match = (x, q) => !q || q.split(/\s+/).every((w) => `${x.en.join(' ')} ${x[lang] ? x[lang].join(' ') : ''} ${x.id} ${x.cats.map((k) => `${catOf(k).en} ${catName(k)}`).join(' ')}`.toLowerCase().includes(w));
 
+const AI_SPOTLIGHT_IDS = ['ai-summary', 'ai-flashcards', 'ai-quiz', 'ask-notes'];
+
+function aiSpotlight() {
+  const cards = t('aiCards') || {};
+  return h('section', { class: 'ai-spotlight', 'aria-labelledby': 'ai-spot-h' },
+    h('div', { class: 'ai-spot-head' },
+      h('div', {},
+        h('span', { class: 'remark-chip ai' }, t('aiBadge')),
+        h('h2', { id: 'ai-spot-h' }, t('aiSpotTitle')),
+        h('p', {}, t('aiSpotSub')),
+      ),
+      h('a', { class: 'ai-folder-btn', href: '#/c/ai' }, t('aiFolderBtn')),
+    ),
+    h('div', { class: 'ai-grid' },
+      AI_SPOTLIGHT_IDS.map((id) => {
+        const [title, desc] = cards[id] || [id, ''];
+        return h('a', { class: 'ai-card', href: `#/t/${id}` },
+          h('div', { class: 'ai-card-top' },
+            h('span', { class: 'remark-chip ai' }, t('aiBadge')),
+            h('strong', {}, title),
+          ),
+          h('p', {}, desc),
+        );
+      }),
+    ),
+  );
+}
+
 function home() {
   const suggestBox = h('div', { class: 'suggest' });
   const fileIn = h('input', { type: 'file', multiple: true, 'aria-label': t('dropBig') });
@@ -174,7 +202,7 @@ function home() {
     results,
   );
   shelfWrap.append(h('h3', { class: 'shelf-h' }, t('shelf')), shelf(null), h('h3', { class: 'shelf-h' }, `${catName('student')} — ${inCat('student').length} ${t('tools')}`));
-  return [cover, index];
+  return [cover, aiSpotlight(), index];
 }
 
 function catPage(k) {

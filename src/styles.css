@@ -397,3 +397,88 @@ textarea.mono, .field textarea.mono { font-family: ui-monospace, Menlo, Consolas
 .spine[aria-current="page"] { outline: 3px solid var(--ink); outline-offset: 2px; }
 .crumbs a[style] { background: var(--tabc); }
 @media (max-width: 640px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spine b { font-size: 18px; } .spine small { display: none; } }
+
+/* ---------- AI Study Tools spotlight ---------- */
+.ai-spotlight {
+  background: linear-gradient(135deg, #fbf8ff 0%, #f3ecff 100%);
+  border: 2px solid #b594f4;
+  border-radius: 16px;
+  padding: 18px 20px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 3px 0 rgba(91, 46, 180, .18), var(--shadow);
+}
+.ai-spot-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ai-spot-head h2 {
+  margin: 4px 0 2px;
+  font-family: var(--hand);
+  font-size: 24px;
+  color: #3d1c84;
+  line-height: 1.15;
+}
+.ai-spot-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #533c82;
+}
+.ai-folder-btn {
+  display: inline-block;
+  text-decoration: none;
+  background: #4e26a5;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: transform .12s, background .12s;
+}
+.ai-folder-btn:hover { background: #3b1985; transform: translateY(-1px); }
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ai-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  color: #23193b;
+  background: #fffef9;
+  border: 1.5px solid #cdb7f8;
+  border-radius: 12px;
+  padding: 13px 14px;
+  box-shadow: 0 2px 0 rgba(91, 46, 180, .12);
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.ai-card:hover {
+  transform: translateY(-2px);
+  border-color: #7c3aed;
+  box-shadow: 0 5px 0 rgba(91, 46, 180, .18);
+}
+.ai-card-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ai-card-top strong {
+  font-size: 15px;
+  color: #2f1469;
+  line-height: 1.25;
+}
+.ai-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #4b4360;
+  line-height: 1.45;
+}
+@media (max-width: 900px) { .ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ai-grid { grid-template-columns: 1fr; } }

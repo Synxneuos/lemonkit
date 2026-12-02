@@ -5,6 +5,7 @@
 import { TOOLS as OLD } from './registry.js';
 
 export const CATS = [
+  { k: 'ai', en: 'AI Study Folder', color: '#e3d4ff', note: 'Short notes, flashcards, MCQ quiz, ask your notes' },
   { k: 'student', en: 'Student Desk', color: '#ffd8a8', note: 'Assignments, exam forms, marks, AI study help' },
   { k: 'images', en: 'Images', color: '#c7ebbf', note: 'Edit, convert, resize, compress, mockups' },
   { k: 'pdf', en: 'PDF', color: '#ffcfc4', note: 'Merge, split, sign, edit, protect, convert' },
@@ -588,6 +589,7 @@ metronome | Metronome | With accents and tap tempo
 
 // cross-listing: tools also shown in other categories
 const ALSO = {
+  ai: ['ai-summary', 'ai-flashcards', 'ai-quiz', 'ask-notes'],
   security: ['encrypt-text', 'decrypt-text', 'text-redactor', 'encrypt-file', 'decrypt-file', 'file-hash-checksum', 'hash-generator', 'hmac-generator', 'jwt-decoder', 'jwt-generator', 'exif-viewer', 'remove-metadata', 'pixelate', 'redact-pdf', 'protect-pdf', 'unlock-pdf', 'change-pdf-password', 'restrict-pdf-permissions', 'remove-pdf-metadata', 'uuid-generator', 'url-cleaner', 'utm-cleaner', 'base64', 'rot13', 'wifi-qr-code', 'subnet-calculator', 'chmod-calculator', 'user-agent'],
   social: ['meme-generator', 'add-caption', 'add-text-to-image', 'image-watermark', 'image-splitter', 'image-collage', 'circle-crop', 'fancy-text', 'bold-text', 'italic-text', 'cursive-text', 'fancy-to-plain', 'extract-hashtags', 'character-counter', 'utm-link-builder', 'url-cleaner', 'qr-code', 'video-cropper', 'video-to-gif', 'code-to-image', 'screenshot-studio'],
   media: ['gif-maker', 'webcam-photo'],
@@ -616,7 +618,7 @@ for (const [cat, block] of Object.entries(SRC)) {
 
 const OLD_CAT = 'student';
 export const ALL = [
-  ...OLD.map((t) => ({ id: t.id, cat: OLD_CAT, en: t.en, hi: t.hi, remark: t.remark, accept: t.accept, load: t.load, old: true })),
+  ...OLD.map((t) => ({ id: t.id, cat: OLD_CAT, en: t.en, remark: t.remark, accept: t.accept, load: t.load, old: true })),
   ...NEW,
 ];
 const BY = new Map(ALL.map((t) => [t.id, t]));
