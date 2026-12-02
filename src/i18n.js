@@ -69,6 +69,11 @@ export const UI_STRINGS = {
       'ai-quiz': ['Practice Quiz (MCQ)', 'Generates a multiple-choice test from your notes and checks your score.'],
       'ask-notes': ['Ask Your Notes', 'Ask doubts — answers come strictly from your own notes, never made-up facts.'],
     },
+    home: 'Home',
+    folders: 'All folders',
+    jump: 'Jump to:',
+    searchIn: 'Search in this folder…',
+    results: (n) => `${n} result(s)`,
   },
   es: {
     tagline: 'herramientas rápidas, directo en tu navegador',

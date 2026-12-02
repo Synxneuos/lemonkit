@@ -1,6 +1,7 @@
 import './styles.css';
 import { h, store, matchesAccept } from './lib/ui.js';
 import { ALL, CATS, byId, inCat, MODULE } from './catalog.js';
+import { sections } from './groups.js';
 import { LANGUAGES, LANG_CODES, detectLanguage, getLangMeta, UI_STRINGS, CAT_TRANSLATIONS } from './i18n.js';
 
 const N = ALL.length;
@@ -81,35 +82,46 @@ function fileKind(f) {
   return 'other';
 }
 
-function shelf(active) {
-  return h('div', { class: 'shelf', role: 'list' },
-    CATS.map((c) => h('a', { role: 'listitem', class: 'spine', href: `#/c/${c.k}`, style: { '--tabc': c.color }, 'aria-current': active === c.k ? 'page' : null },
-      h('b', {}, catName(c.k)), h('span', { class: 'cnt' }, `${inCat(c.k).length} ${t('tools')}`), h('small', {}, catNote(c.k)))));
+/* ---------- file-folder UI: tabs on top, each tab holds only its own tools ---------- */
+const HOME_COLOR = '#f3e3c3';
+const colorOf = (k) => (k === 'home' ? HOME_COLOR : catOf(k)?.color || HOME_COLOR);
+
+function folderTabs(active) {
+  const tabs = [{ k: 'home', name: t('home'), href: '#/', count: null },
+    ...CATS.map((c) => ({ k: c.k, name: catName(c.k), href: `#/c/${c.k}`, count: inCat(c.k).length }))];
+  const tab = (x) => h('a', { class: `ftab${x.k === 'ai' ? ' ai' : ''}`, href: x.href, style: { '--tabc': colorOf(x.k) }, 'aria-current': active === x.k ? 'page' : null },
+    h('span', { class: 'ftab-name' }, x.name), x.count != null ? h('span', { class: 'ftab-count' }, x.count) : null);
+  // Card-index style: two rows of tabs; the row holding the open folder sits in front, touching the folder.
+  const half = Math.ceil(tabs.length / 2);
+  const rows = [tabs.slice(0, half), tabs.slice(half)];
+  const frontIdx = rows[1].some((x) => x.k === active) ? 1 : 0;
+  const ordered = [rows[1 - frontIdx], rows[frontIdx]];
+  const nav = h('nav', { class: 'folder-tabs', 'aria-label': t('folders') },
+    h('div', { class: 'ftab-row rear' }, ordered[0].map(tab)),
+    h('div', { class: 'ftab-row fore' }, ordered[1].map(tab)),
+    h('div', { class: 'ftab-row all' }, tabs.map(tab)));
+  requestAnimationFrame(() => { const a = nav.querySelector('.ftab-row.all [aria-current="page"]'); if (a && a.offsetParent) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.clientWidth / 2 + a.clientWidth / 2; });
+  return nav;
+}
+function folder(active, ...children) {
+  return [folderTabs(active), h('div', { class: 'folder', style: { '--tabc': colorOf(active) } }, ...children)];
 }
 
-function indexTable(list, { showCat = true } = {}) {
-  const tbody = h('tbody');
-  let limit = 80;
-  const more = h('div', { class: 'row-btns', style: { justifyContent: 'center' } });
-  const draw = () => {
-    const rows = list.slice(0, limit);
-    tbody.replaceChildren(...(rows.length ? rows.map((x) => {
-      const n = ALL.indexOf(x) + 1;
-      const c = catOf(x.cat);
-      return h('tr', { class: 'row', onclick: (e) => { if (e.target.tagName !== 'A') location.hash = `#/t/${x.id}`; } },
-        h('td', { class: 'sno' }, `${n}.`),
-        h('td', { class: 'topic' }, h('a', { href: `#/t/${x.id}` }, toolName(x)), h('p', {}, toolDesc(x))),
-        showCat ? h('td', { class: 'subj' }, h('span', { style: { '--tabc': c.color } }, catName(c.k))) : null,
-        h('td', { class: 'pg' }, pageNo(x)),
-        h('td', { class: 'rem' }, x.remark ? h('span', { class: `remark-chip ${x.remark === 'AI' ? 'ai' : ''}` }, x.remark) : ''),
-      );
-    }) : [h('tr', {}, h('td', { colspan: 5, class: 'empty' }, t('none')))]));
-    more.replaceChildren(...(list.length > limit ? [h('button', { type: 'button', class: 'btn', onclick: () => { limit = list.length; draw(); } }, t('more', list.length))] : []));
-  };
-  draw();
-  return [h('table', { class: 'index' },
-    h('thead', {}, h('tr', {}, h('th', {}, t('sno')), h('th', {}, t('topic')), showCat ? h('th', {}, t('subj')) : null, h('th', {}, t('page')), h('th', {}, t('rem')))),
-    tbody), more];
+function fileCard(x, { showCat = false } = {}) {
+  return h('a', { class: 'file', href: `#/t/${x.id}`, style: { '--tabc': colorOf(x.cat) } },
+    h('span', { class: 'file-top' },
+      h('strong', {}, toolName(x)),
+      x.remark ? h('span', { class: `remark-chip ${x.remark === 'AI' ? 'ai' : ''}` }, x.remark) : null),
+    h('span', { class: 'file-desc' }, toolDesc(x)),
+    showCat ? h('span', { class: 'file-cat' }, catName(x.cat)) : null);
+}
+const fileGrid = (list, opts) => h('div', { class: 'file-grid' }, list.map((x) => fileCard(x, opts)));
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+function folderOverview() {
+  return h('div', { class: 'shelf', role: 'list' },
+    CATS.map((c) => h('a', { role: 'listitem', class: 'spine', href: `#/c/${c.k}`, style: { '--tabc': c.color } },
+      h('b', {}, catName(c.k)), h('span', { class: 'cnt' }, `${inCat(c.k).length} ${t('tools')}`), h('small', {}, catNote(c.k)))));
 }
 
 function searchBox(onChange) {
@@ -186,11 +198,13 @@ function home() {
   );
 
   const results = h('div');
-  const shelfWrap = h('div');
+  const overview = h('div', {}, h('h3', { class: 'shelf-h' }, t('folders')), folderOverview());
   const draw = () => {
     const q = query.trim().toLowerCase();
-    shelfWrap.hidden = !!q;
-    results.replaceChildren(...indexTable(q ? ALL.filter((x) => match(x, q)) : inCat('student')));
+    overview.hidden = !!q;
+    if (!q) { results.replaceChildren(); return; }
+    const hits = ALL.filter((x) => match(x, q));
+    results.replaceChildren(h('p', { class: 'progress-text' }, t('results', hits.length)), hits.length ? fileGrid(hits, { showCat: true }) : h('p', { class: 'empty' }, t('none')));
   };
   const search = searchBox(draw);
   draw();
@@ -198,30 +212,42 @@ function home() {
     h('div', { class: 'page-head' }, h('h2', { id: 'idx' }, t('index')),
       h('div', { class: 'datebox' }, h('div', {}, `${t('date')}:`, h('i', {}, today())), h('div', {}, `${t('pageNo')}:`, h('i', {}, '1')))),
     h('div', { class: 'index-tools' }, h('label', { class: 'search' }, h('span', {}, t('find')), search)),
-    shelfWrap,
     results,
+    overview,
   );
-  shelfWrap.append(h('h3', { class: 'shelf-h' }, t('shelf')), shelf(null), h('h3', { class: 'shelf-h' }, `${catName('student')} — ${inCat('student').length} ${t('tools')}`));
-  return [cover, aiSpotlight(), index];
+  return folder('home', cover, aiSpotlight(), index);
 }
 
 function catPage(k) {
   const c = catOf(k);
   if (!c) { location.hash = '#/'; return []; }
   document.title = `${catName(k)} — Lemonkit`;
-  const results = h('div');
   const base = inCat(k);
-  const draw = () => { const q = query.trim().toLowerCase(); results.replaceChildren(...indexTable(base.filter((x) => match(x, q)), { showCat: false })); };
-  const search = searchBox(draw);
+  const secs = sections(k, base);
+  const body = h('div');
+  const jump = secs.length > 1 ? h('div', { class: 'sec-jump' }, h('span', {}, t('jump')),
+    secs.map((sct) => h('a', { href: `#/c/${k}`, onclick: (e) => { e.preventDefault(); document.getElementById(`sec-${slug(sct.label)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, `${sct.label} (${sct.tools.length})`))) : null;
+  const draw = () => {
+    const q = query.trim().toLowerCase();
+    if (q) {
+      const hits = base.filter((x) => match(x, q));
+      if (jump) jump.hidden = true;
+      body.replaceChildren(h('p', { class: 'progress-text' }, t('results', hits.length)), hits.length ? fileGrid(hits) : h('p', { class: 'empty' }, t('none')));
+      return;
+    }
+    if (jump) jump.hidden = false;
+    body.replaceChildren(...secs.map((sct) => h('section', { class: 'fsec', id: `sec-${slug(sct.label)}` },
+      h('h3', { class: 'fsec-h' }, sct.label, h('span', {}, sct.tools.length)), fileGrid(sct.tools))));
+  };
+  const search = h('input', { type: 'search', placeholder: t('searchIn'), value: query, 'aria-label': t('find'), oninput: () => { query = search.value; draw(); } });
   draw();
-  return [h('nav', { class: 'crumbs' }, h('a', { class: 'back', href: '#/' }, `← ${t('back')}`)),
-    h('section', { class: 'page' },
-      h('div', { class: 'page-head' }, h('h2', {}, `${catName(k)} — ${base.length} ${t('tools')}`),
-        h('div', { class: 'datebox' }, h('div', {}, `${t('date')}:`, h('i', {}, today())))),
-      h('p', { class: 'tool-desc' }, catNote(k)),
-      shelf(k),
-      h('div', { class: 'index-tools' }, h('label', { class: 'search' }, h('span', {}, t('find')), search)),
-      results)];
+  return folder(k,
+    h('div', { class: 'folder-head' },
+      h('div', {}, h('h2', {}, catName(k)), h('p', {}, catNote(k))),
+      h('div', { class: 'folder-count' }, h('b', {}, base.length), h('span', {}, t('tools')))),
+    h('div', { class: 'index-tools' }, h('label', { class: 'search' }, h('span', {}, t('find')), search)),
+    jump,
+    body);
 }
 
 function toolPage(id) {
@@ -251,11 +277,20 @@ function toolPage(id) {
       run(root, { ...def, id }, { lang, files: files?.length ? files : null, tool });
     }).catch(fail);
   }
-  return [h('nav', { class: 'crumbs' }, h('a', { class: 'back', href: '#/' }, `← ${t('back')}`), h('a', { class: 'back', href: `#/c/${tool.cat}`, style: { '--tabc': c.color } }, catName(c.k))), page];
+  const sec = sections(tool.cat, inCat(tool.cat)).find((x) => x.tools.includes(tool));
+  return folder(tool.cat,
+    h('nav', { class: 'crumbs' },
+      h('a', { class: 'back', href: `#/c/${tool.cat}` }, `← ${catName(c.k)}`),
+      sec && sec.label !== 'More' ? h('span', { class: 'crumb-sec' }, sec.label) : null),
+    page);
 }
 
+let lastFolder = null;
 function route() {
   const app = document.getElementById('app');
+  const cur = (location.hash.match(/^#\/c\/([\w-]+)/) || [])[1] || (location.hash.startsWith('#/t/') ? 'tool' : 'home');
+  if (cur !== lastFolder && cur !== 'tool') query = '';
+  if (cur !== 'tool') lastFolder = cur;
   const m = location.hash.match(/^#\/(t|c)\/([\w-]+)/);
   if (m && m[1] === 't') app.replaceChildren(...toolPage(m[2]));
   else if (m && m[1] === 'c') app.replaceChildren(...catPage(m[2]));

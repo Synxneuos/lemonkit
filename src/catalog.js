@@ -587,22 +587,8 @@ metronome | Metronome | With accents and tap tempo
 `,
 };
 
-// cross-listing: tools also shown in other categories
-const ALSO = {
-  ai: ['ai-summary', 'ai-flashcards', 'ai-quiz', 'ask-notes'],
-  security: ['encrypt-text', 'decrypt-text', 'text-redactor', 'encrypt-file', 'decrypt-file', 'file-hash-checksum', 'hash-generator', 'hmac-generator', 'jwt-decoder', 'jwt-generator', 'exif-viewer', 'remove-metadata', 'pixelate', 'redact-pdf', 'protect-pdf', 'unlock-pdf', 'change-pdf-password', 'restrict-pdf-permissions', 'remove-pdf-metadata', 'uuid-generator', 'url-cleaner', 'utm-cleaner', 'base64', 'rot13', 'wifi-qr-code', 'subnet-calculator', 'chmod-calculator', 'user-agent'],
-  social: ['meme-generator', 'add-caption', 'add-text-to-image', 'image-watermark', 'image-splitter', 'image-collage', 'circle-crop', 'fancy-text', 'bold-text', 'italic-text', 'cursive-text', 'fancy-to-plain', 'extract-hashtags', 'character-counter', 'utm-link-builder', 'url-cleaner', 'qr-code', 'video-cropper', 'video-to-gif', 'code-to-image', 'screenshot-studio'],
-  media: ['gif-maker', 'webcam-photo'],
-  student: ['percentage-calculator', 'scientific-calculator', 'age-calculator', 'quadratic-solver', 'fraction-calculator', 'pdf-to-jpg', 'sign-pdf', 'pdf-split', 'audio-speed-changer', 'remove-silence', 'voice-recorder', 'markdown-to-pdf', 'text-to-pdf'],
-  utilities: ['qr-code', 'pomodoro', 'exam-countdown'],
-  text: ['word-counter', 'citation'],
-  images: ['image-compress', 'image-resize', 'image-convert', 'signature-clean', 'exam-photo', 'name-date-photo', 'ocr'],
-  pdf: ['pdf-compress', 'pdf-merge', 'pdf-organize', 'pdf-to-images', 'pdf-stamp', 'photos-to-pdf', 'pdf-to-text', 'ocr'],
-  developer: ['jsonpath-tester', 'json-formatter'],
-  design: ['palette-from-image', 'color-picker-image', 'favicon-generator', 'svg-to-png'],
-  files: ['image-to-base64', 'base64-to-image'],
-  business: ['amount-in-words', 'vat-gst-calculator', 'discount-calculator', 'barcode-generator', 'ean-13-barcode'],
-};
+// Every tool lives in exactly ONE folder tab (no cross-listing), so each tab holds only its own tools.
+const AI_IDS = new Set(['ai-summary', 'ai-flashcards', 'ai-quiz', 'ask-notes']);
 
 const UP = { pdf: 'PDF', json: 'JSON', csv: 'CSV', tsv: 'TSV', sql: 'SQL', url: 'URL', html: 'HTML', css: 'CSS', svg: 'SVG', gif: 'GIF', png: 'PNG', jpg: 'JPG', webp: 'WebP', avif: 'AVIF', bmp: 'BMP', ico: 'ICO', exif: 'EXIF', qr: 'QR', ai: 'AI', ocr: 'OCR', bpm: 'BPM', dtmf: 'DTMF', mp3: 'MP3' };
 const nameFromId = (id) => id.split('-').map((w) => UP[w] || w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -616,14 +602,12 @@ for (const [cat, block] of Object.entries(SRC)) {
   }
 }
 
-const OLD_CAT = 'student';
 export const ALL = [
-  ...OLD.map((t) => ({ id: t.id, cat: OLD_CAT, en: t.en, remark: t.remark, accept: t.accept, load: t.load, old: true })),
+  ...OLD.map((t) => ({ id: t.id, cat: AI_IDS.has(t.id) ? 'ai' : 'student', en: t.en, remark: t.remark, accept: t.accept, load: t.load, old: true })),
   ...NEW,
 ];
 const BY = new Map(ALL.map((t) => [t.id, t]));
 export const byId = (id) => BY.get(id);
 for (const t of ALL) t.cats = [t.cat];
-for (const [cat, ids] of Object.entries(ALSO)) for (const id of ids) { const t = BY.get(id); if (t && !t.cats.includes(cat)) t.cats.push(cat); }
 export const inCat = (k) => ALL.filter((t) => t.cats.includes(k));
 export const MODULE = { text: () => import('./cats/text.js'), developer: () => import('./cats/developer.js'), data: () => import('./cats/data.js'), images: () => import('./cats/images.js'), pdf: () => import('./cats/pdf.js'), design: () => import('./cats/design.js'), files: () => import('./cats/files.js'), utilities: () => import('./cats/utilities.js'), business: () => import('./cats/business.js'), social: () => import('./cats/social.js'), security: () => import('./cats/security.js'), media: () => import('./cats/media.js') };
