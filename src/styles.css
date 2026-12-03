@@ -557,3 +557,14 @@ textarea.mono, .field textarea.mono { font-family: ui-monospace, Menlo, Consolas
 }
 .folder .search input { min-width: 0; width: 100%; }
 .folder .search { min-width: 0; }
+
+/* ---------- tip jar ---------- */
+.tipjar { grid-column: 1 / -1; border-top: 2px dashed rgba(255,233,200,.3); padding-top: 16px; }
+.tip-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 8px; }
+.tip-card { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; background: rgba(255,243,223,.08); border: 1px solid rgba(255,233,200,.25); border-radius: 10px; padding: 10px 12px; }
+.tip-head { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tip-head b { color: #fff3df; font-size: 15px; }
+.tip-head small { opacity: .8; }
+.tip-addr { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; color: #ffe9a8; word-break: break-all; user-select: all; }
+.tip-copy { border: 1px solid rgba(255,233,200,.5); background: transparent; color: #fff3df; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
+.tip-copy:hover { background: rgba(255,243,223,.15); }

@@ -74,6 +74,9 @@ export const UI_STRINGS = {
     jump: 'Jump to:',
     searchIn: 'Search in this folder…',
     results: (n) => `${n} result(s)`,
+    tipTitle: 'Tip jar',
+    tipNote: 'Lemonkit is free, with no ads and no sign-up. If it saved you time, you can send a tip to keep it growing. Always check the address before sending.',
+    copy: 'Copy',
   },
   es: {
     tagline: 'herramientas rápidas, directo en tu navegador',

@@ -1,5 +1,5 @@
 import './styles.css';
-import { h, store, matchesAccept } from './lib/ui.js';
+import { h, store, matchesAccept, copyText } from './lib/ui.js';
 import { ALL, CATS, byId, inCat, MODULE } from './catalog.js';
 import { sections } from './groups.js';
 import { LANGUAGES, LANG_CODES, detectLanguage, getLangMeta, UI_STRINGS, CAT_TRANSLATIONS } from './i18n.js';
@@ -57,7 +57,24 @@ function renderFooter() {
   document.getElementById('backcover').replaceChildren(h('div', { class: 'backcover-in' },
     h('div', {}, h('h3', {}, t('bc1', N)), h('p', {}, t('bc2')), h('p', {}, t('bc3'))),
     h('div', { class: 'tables', 'aria-hidden': 'true' }, rows),
+    tipJar(),
   ));
+}
+
+/* ---------- tip jar (donations) ---------- */
+const TIP_WALLETS = [
+  { chain: 'Solana', note: 'SOL & Solana tokens', addr: '9t7s264YNMrVpzpoRdLD4QN4YfixMGarbcZVLzHitMM' },
+  { chain: 'EVM', note: 'Ethereum, Base, BNB Chain, Polygon, Arbitrum… (same address)', addr: '0xa06c46cd9de5c358d696475146f2dffd8bdc9323' },
+];
+function tipJar() {
+  return h('div', { class: 'tipjar', id: 'tip' },
+    h('h3', {}, `🍋 ${t('tipTitle')}`),
+    h('p', {}, t('tipNote')),
+    h('div', { class: 'tip-list' }, TIP_WALLETS.map((w) => h('div', { class: 'tip-card' },
+      h('div', { class: 'tip-head' }, h('b', {}, w.chain), h('small', {}, w.note)),
+      h('code', { class: 'tip-addr' }, w.addr),
+      h('button', { type: 'button', class: 'tip-copy', onclick: () => copyText(w.addr) }, t('copy'))))),
+  );
 }
 
 /* ---------- smart drop: what can I do with this file? ---------- */
